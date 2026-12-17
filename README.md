@@ -86,12 +86,20 @@ Checkpoints are saved every 5 epochs. Configs for both datasets are provided: `c
 
 **Pretrained checkpoints.** Download the RankByGene encoder weights from [Google Drive](https://drive.google.com/drive/folders/1_b4v_iDqClf7TWYHyEkyUeBL8XH_tdye?usp=sharing):
 
-| Dataset | Checkpoint |
-|---------|------------|
-| Breast  | `rankbygene_breast.ckpt` |
-| Lung    | `rankbygene_lung.ckpt` |
+| Dataset | Checkpoint | Genes used for pretraining | Gene encoder input dimension |
+|---------|------------|----------------------------|------------------------------|
+| Breast | `rankbygene_breast_full.ckpt` | Full breast gene list | 447 |
+| Lung | `rankbygene_lung_full.ckpt` | Full lung gene list | 1916 |
+| Breast | `rankbygene_breast_top250.ckpt` | Top 250 most highly expressed genes within the breast gene list | 250 |
+| Lung | `rankbygene_lung_top250.ckpt` | Top 250 most highly expressed genes within the lung gene list | 250 |
 
-Pass the downloaded file to `--checkpoint` (shown as `path/to/encoder` in the commands below).
+The `full` checkpoints were pretrained on the complete cancer-specific gene lists (`breast_survival.csv` and `lung_survival.csv`) and match the gene encoder input dimensions in the repository configs.
+
+The `top250` checkpoints are the previously released `rankbygene_breast.ckpt` and `rankbygene_lung.ckpt`, renamed to clarify their pretraining gene sets. They were pretrained on the top 250 most highly expressed genes within each cancer-specific gene list, so their gene encoder input dimension is 250 rather than the 447 or 1916 specified in the repository configs.
+
+Both variants use the same image encoder interface and can be loaded by `feature_extraction.py` with the commands below; the gene encoder input dimension differs between variants. Pass the downloaded file to `--checkpoint` (shown as `path/to/encoder` below).
+
+*Documentation updated by Wentao Huang.*
 
 **(a) Gene-prediction features** (`--mode gene`)
 
@@ -167,7 +175,7 @@ python gene_prediction.py \
 ```
 
 - `--feature_save_dir`, `--model_name`, and `--test_split_name` must match the feature extraction step; features are read from `<feature_save_dir>/<model_name>/{train,<test_split_name>}/`
-- `--output_dim` is the number of genes in the gene list (e.g. 447 for the breast survival list)
+- `--output_dim` is the number of target genes for the downstream MLP. The example above uses the full breast gene list (`--output_dim 447`). In paper Table I(b), the MLP predicts the top 250 most highly expressed genes within each cancer-specific gene list (`--output_dim 250`); the target expression data must contain the corresponding 250 genes.
 - the per-fold and averaged MAE / MSE / PCC are written to `cv_summary.csv` under `--output_path`
 
 ## 🤝 Acknowledgments
