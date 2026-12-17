@@ -99,8 +99,6 @@ The `top250` checkpoints are the previously released `rankbygene_breast.ckpt` an
 
 Both variants use the same image encoder interface and can be loaded by `feature_extraction.py` with the commands below; the gene encoder input dimension differs between variants. Pass the downloaded file to `--checkpoint` (shown as `path/to/encoder` below).
 
-*Documentation updated by Wentao Huang.*
-
 **(a) Gene-prediction features** (`--mode gene`)
 
 Pairs each spot patch with its gene expression and writes one CSV per slide, the layout consumed by `gene_prediction.py`. Run it once per split:
